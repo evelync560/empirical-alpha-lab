@@ -9,6 +9,9 @@ outputs/*.png
 outputs/*.md
 outputs/*.json
 !outputs/.gitkeep
+!outputs/research_dashboard.png
+!outputs/monthly_return_heatmap.png
+!outputs/rank_ic_diagnostics.png
 outputs_*/*.csv
 outputs_*/*.png
 outputs_*/*.md

@@ -1,9 +1,9 @@
 # Empirical Alpha Lab
 
-A compact empirical asset pricing project designed for an early undergraduate
-student who wants a project that is academically credible, technically concrete,
-and useful for future empirical finance / hedge fund / research-assistant
-applications.
+Empirical Alpha Lab is my Python research project for testing transparent equity
+signals and studying how signal design, portfolio construction, trading costs,
+and risk interact in practice. I built it as a reproducible empirical asset
+pricing workflow rather than a production trading system.
 
 The project tests a transparent menu of equity signals:
 
@@ -19,40 +19,36 @@ The project now supports both a compact 40-stock core universe and a larger
 
 ![Research dashboard](outputs/research_dashboard.png)
 
-## What You Will Learn
+## Project Overview
 
-By completing and presenting this project, the student should be able to explain:
+In this project, I:
 
-- How to turn an economic hypothesis into a measurable trading signal.
-- The difference between **cross-sectional** signals and **time-series**
-  trend-following signals.
-- How to build a simple long-short factor portfolio.
-- Why backtests must avoid look-ahead bias by trading signals with a delay.
-- How transaction costs, turnover, volatility, and drawdown affect performance.
-- Why a negative result can still be academically useful.
-- How to communicate results with charts, tables, and honest limitations.
+- Translate economic hypotheses into measurable trading signals.
+- Compare **cross-sectional** signals with **time-series** trend-following signals.
+- Construct and evaluate long-short factor portfolios.
+- Apply a one-day signal delay to avoid look-ahead bias.
+- Measure the effects of transaction costs, turnover, volatility, and drawdown.
+- Preserve negative results instead of selecting only successful backtests.
+- Communicate results through reproducible tables, charts, and documented
+  limitations.
 
-The intended learning outcome is not "I built a production trading system." It
-is: **I designed, tested, evaluated, and explained a small empirical finance
-research question in Python.**
+The goal is to document a complete research process: **designing, testing,
+evaluating, and explaining empirical finance hypotheses in Python.**
 
-## Why This Project Is Useful
+## What This Project Demonstrates
 
-For academic / empirical finance applications, this project demonstrates:
+This repository demonstrates my experience with:
 
 - Hypothesis-driven research design.
 - Familiarity with classic asset-pricing ideas such as momentum and value.
 - Ability to distinguish signal intuition from realized empirical performance.
 - Clear discussion of limitations, including survivorship bias and proxy choice.
-
-For hedge fund / quant internship conversations, this project demonstrates:
-
 - Practical data handling in Python.
 - Portfolio construction and backtesting.
 - Risk-adjusted evaluation using Sharpe, drawdown, turnover, and hit rate.
 - A broader alpha menu covering momentum, reversal, low-volatility, value, and
   a 10-name CTA trend sleeve.
-- Ability to explain both what worked and what did not.
+- Transparent reporting of both successful and unsuccessful results.
 
 ## Research Question
 
@@ -90,19 +86,20 @@ main successful alpha in the project.
 - **pytest** for small regression tests.
 - **uv** for lightweight environment and dependency management.
 
-No machine learning model is required for this version. That is deliberate: the
-student should be able to explain every line of the signal logic.
+The current version does not use machine learning. I deliberately focused on
+transparent signals whose assumptions and portfolio effects can be inspected
+directly.
 
-## Project Goals
+## Research Objectives
 
-The project is successful if it produces:
+My objectives are to produce:
 
 - A clean research question and economic motivation.
 - At least one positive, defensible alpha.
 - A visible null result that can be discussed honestly.
 - Reproducible outputs from one command.
-- Charts that can be used in a presentation or interview.
-- A CV bullet supported by actual files and results.
+- Clear charts for reviewing and presenting the results.
+- A research record supported by reproducible code, files, and outputs.
 
 Core-universe headline results from the current yfinance verification run:
 
@@ -142,9 +139,9 @@ Running the study creates the following outputs in `outputs/`:
 
 ![Rank IC diagnostics](outputs/rank_ic_diagnostics.png)
 
-## Core Functions To Understand
+## Core Components
 
-The code is intentionally small. These are the most important functions to read:
+These are the main components of the research workflow:
 
 - `load_price_data()` in `src/empirical_alpha_lab/data.py`
   - Tries local ClickHouse first.
@@ -189,7 +186,7 @@ The one-command orchestrator is:
 Using `uv`:
 
 ```bash
-cd /srv/projects/empirical-alpha-lab
+cd empirical-alpha-lab
 uv run --extra dev python3 scripts/run_study.py
 uv run --extra dev python3 scripts/run_study.py --universe expanded --output-dir outputs_expanded
 uv run --extra dev pytest
@@ -198,7 +195,7 @@ uv run --extra dev pytest
 Using a standard virtual environment:
 
 ```bash
-cd /srv/projects/empirical-alpha-lab
+cd empirical-alpha-lab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -241,7 +238,7 @@ have matching rows, the script falls back to yfinance. If ClickHouse only has a
 partial universe, the loader now fills missing requested symbols from yfinance
 and returns a combined dataset.
 
-## Suggested Presentation Structure
+## Research Workflow
 
 1. **Research question**: Can simple factor and trend signals earn positive
    risk-adjusted returns?
@@ -252,31 +249,31 @@ and returns a combined dataset.
    positions for CTA.
 5. **Results**: Compare realized returns, Sharpe, drawdown, turnover, and rank IC.
 6. **Risk discussion**: Drawdown, turnover, concentration, survivorship bias.
-7. **Conclusion**: A small empirical study can still produce a credible,
-   explainable alpha and teach disciplined research practice.
+7. **Conclusion**: Summarize which signals were robust, which failed, and which
+   questions should be tested next.
 
-## Notebooks and Onboarding Practice Labs
+## Research Notebooks
 
-The `notebooks/` directory contains guided project walkthroughs and hands-on onboarding labs:
+The `notebooks/` directory contains guided research walkthroughs and practice
+modules:
 
 1. `01_empirical_alpha_study.ipynb`: end-to-end research overview.
 2. `02_data_universe_pipeline.ipynb`: data loading, universe design, and coverage checks.
 3. `03_signal_engineering_lab.ipynb`: signal formulas, alignment, and rank IC.
 4. `04_backtest_and_risk_lab.ipynb`: weights, one-day delay, costs, turnover, and risk.
 5. `05_alpha_research_extensions.ipynb`: parameter sweeps and next-step alpha experiments.
-6. `06_database_connection_practice.ipynb`: onboarding lab on connecting to ClickHouse, querying, and checking data health.
-7. `07_data_analysis_practice.ipynb`: onboarding lab on returns calculation, performance metrics (Sharpe), correlations, and drawdowns.
+6. `06_database_connection_practice.ipynb`: connecting to ClickHouse, querying, and checking data health.
+7. `07_data_analysis_practice.ipynb`: returns calculation, performance metrics (Sharpe), correlations, and drawdowns.
 8. `08_normalization_and_allocation.ipynb`: bilingual walkthrough of how a raw feature is normalized and how rank IC becomes a tradeable long-short allocation.
 
-Reference solutions for the onboarding labs are available in the subfolder:
-- [notebooks/solutions/](file:///srv/projects/empirical-alpha-lab/notebooks/solutions/)
+Reference implementations are available in [notebooks/solutions/](notebooks/solutions/).
 
 ### Methodology Notes / 方法论文档
 
-- [docs/feature_normalization_and_allocation_guide.md](file:///srv/projects/empirical-alpha-lab/docs/feature_normalization_and_allocation_guide.md):
+- [docs/feature_normalization_and_allocation_guide.md](docs/feature_normalization_and_allocation_guide.md):
   bilingual guide on normalization / feature engineering and the exact chain that
   turns rank IC into a dollar-neutral allocation. Companion to notebook 08.
-- [docs/signal_design_and_combination_faq.md](file:///srv/projects/empirical-alpha-lab/docs/signal_design_and_combination_faq.md):
+- [docs/signal_design_and_combination_faq.md](docs/signal_design_and_combination_faq.md):
   signal conventions ("higher = better") and how return streams are combined.
 
 ## Interactive Research Dashboard
@@ -286,7 +283,7 @@ The project integrates an interactive Quant Dashboard to run and evaluate strate
 To run the dashboard:
 
 ```bash
-cd /srv/projects/empirical-alpha-lab
+cd empirical-alpha-lab
 source .venv/bin/activate
 python scripts/run_dashboard.py
 ```
@@ -298,13 +295,14 @@ This starts the local web server and automatically opens http://localhost:8050 i
 - Calendar heatmaps showing monthly performance for combos.
 
 
-## CV Bullet
+## Project Summary
 
-Built a Python empirical asset pricing project testing cross-sectional momentum,
-vol-adjusted momentum, short-term reversal, low-volatility, dividend-yield value,
-and a 10-name trend-following alpha on liquid US equities, including configurable
-universes, portfolio backtesting, transaction costs, Sharpe/drawdown analysis,
-rank-IC diagnostics, and presentation-ready research charts.
+I built this Python empirical asset pricing project to test cross-sectional
+momentum, vol-adjusted momentum, short-term reversal, low-volatility,
+dividend-yield value, and a 10-name trend-following alpha on liquid US equities.
+The project includes configurable universes, portfolio backtesting, transaction
+costs, Sharpe and drawdown analysis, rank-IC diagnostics, and reproducible
+research charts.
 
 ## Limitations
 
@@ -313,5 +311,5 @@ rank-IC diagnostics, and presentation-ready research charts.
 - The value factor is dividend yield, not full book-to-market.
 - The CTA trend strategy is directional and concentrated in 10 liquid names; it
   should be discussed as trend-following, not market-neutral stock selection.
-- The backtest is educational and vectorized; it does not model intraday
+- The backtest is research-oriented and vectorized; it does not model intraday
   execution, borrow constraints, taxes, or live trading infrastructure.

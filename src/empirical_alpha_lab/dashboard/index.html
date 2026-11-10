@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empirical Alpha Lab - Research Dashboard</title>
+    
+    <!-- Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ApexCharts for Premium Interactive Plots -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <!-- Custom Theme Styling -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <h1>Alpha Lab</h1>
+                    <span class="version">v1.0.0</span>
+                </div>
+            </div>
+            
+            <form id="backtest-form" class="controls-form">
+                <div class="control-group">
+                    <label for="universe-select"><i class="fa-solid fa-globe"></i> Ticker Universe</label>
+                    <div class="select-wrapper">
+                        <select id="universe-select">
+                            <option value="core">Core Universe (40 Tickers)</option>
+                            <option value="expanded">Expanded Universe (100+ Tickers)</option>
+                            <option value="cta">CTA Trend Universe (10 Tickers)</option>
+                            <option value="custom">Custom Ticker List...</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="custom-symbols-group" class="control-group hidden">
+                    <label for="custom-symbols"><i class="fa-solid fa-list"></i> Comma-separated Tickers</label>
+                    <textarea id="custom-symbols" placeholder="AAPL, MSFT, GOOGL, NVDA"></textarea>
+                </div>
+                
+                <div class="control-group-row">
+                    <div class="control-group">
+                        <label for="start-date"><i class="fa-regular fa-calendar"></i> Start Date</label>
+                        <input type="date" id="start-date" value="2015-01-01">
+                    </div>
+                    <div class="control-group">
+                        <label for="end-date"><i class="fa-regular fa-calendar"></i> End Date</label>
+                        <input type="date" id="end-date" placeholder="Latest">
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="cost-bps"><i class="fa-solid fa-money-bill-transfer"></i> Transaction Costs (bps)</label>
+                    <div class="range-container">
+                        <input type="range" id="cost-bps" min="0" max="30" step="0.5" value="5.0">
+                        <span id="cost-val" class="range-bubble">5.0</span>
+                    </div>
+                </div>
+                
+                <div class="control-group-row">
+                    <div class="control-group">
+                        <label for="quantile-width"><i class="fa-solid fa-chart-bar"></i> Quantile Width</label>
+                        <select id="quantile-width">
+                            <option value="0.10">Deciles (10%)</option>
+                            <option value="0.20" selected>Quintiles (20%)</option>
+                            <option value="0.30">Terciles (30%)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="min-names"><i class="fa-solid fa-shield-halved"></i> Min Names</label>
+                        <input type="number" id="min-names" min="2" max="50" value="10">
+                    </div>
+                </div>
+                
+                <div class="control-group check-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="no-clickhouse">
+                        <span class="checkmark"></span>
+                        Force Direct yfinance Load
+                    </label>
+                </div>
+                
+                <button type="submit" id="run-btn" class="run-button">
+                    <span class="btn-text">Run Backtest Study</span>
+                    <i class="fa-solid fa-play"></i>
+                </button>
+            </form>
+            
+            <div class="sidebar-footer">
+                <p>Connected to Local Node</p>
+                <div class="status-indicator online"></div>
+            </div>
+        </aside>
+        
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header Status Panel -->
+            <header class="header">
+                <div class="header-title">
+                    <h2>Factor Backtesting & Analysis Platform</h2>
+                    <p id="data-status-msg">Loading platform configuration...</p>
+                </div>
+                <div class="header-actions">
+                    <div class="data-source-badge" id="source-badge">
+                        <i class="fa-solid fa-database"></i> <span id="source-text">Pending</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                
+                <!-- Headline Key Metrics Cards -->
+                <div class="metrics-row">
+                    <div class="metric-card glass">
+                        <div class="metric-icon return"><i class="fa-solid fa-coins"></i></div>
+                        <div class="metric-data">
+                            <h3>Best Sharpe</h3>
+                            <p id="best-strategy">-</p>
+                            <span id="best-sharpe-val" class="subtext">-</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon vol"><i class="fa-solid fa-wave-square"></i></div>
+                        <div class="metric-data">
+                            <h3>Avg Volatility</h3>
+                            <p id="avg-vol-val">-</p>
+                            <span class="subtext">Across strategies</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon drawdown"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        <div class="metric-data">
+                            <h3>Max Peak Drawdown</h3>
+                            <p id="max-drawdown-val">-</p>
+                            <span id="max-drawdown-strat" class="subtext">-</span>
+                        </div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon symbols"><i class="fa-solid fa-cubes"></i></div>
+                        <div class="metric-data">
+                            <h3>Active Assets</h3>
+                            <p id="universe-size-val">-</p>
+                            <span id="universe-label-val" class="subtext">Core</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Equity Curve Chart -->
+                <div class="chart-card glass large">
+                    <div class="card-header">
+                        <h4><i class="fa-solid fa-chart-area"></i> Strategy Equity Growth Comparison ($1 Base)</h4>
+                        <div class="card-actions">
+                            <button class="chart-zoom-btn" onclick="resetZoom('equity-chart')"><i class="fa-solid fa-arrows-rotate"></i> Reset Zoom</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="equity-chart" class="chart-container">
+                            <div class="loader-placeholder">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Execute a backtest to render equity curves</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Drawdown Analysis Chart -->
+                <div class="chart-card glass">
+                    <div class="card-header">
+                        <h4><i class="fa-solid fa-circle-down"></i> Drawdown Curves</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="drawdown-chart" class="chart-container">
+                            <div class="loader-placeholder">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Execute a backtest to render drawdowns</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Correlation Heatmap -->
+                <div class="chart-card glass">
+                    <div class="card-header">
+                        <h4><i class="fa-solid fa-table-cells"></i> Strategy Return Correlations</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="correlation-chart" class="chart-container">
+                            <div class="loader-placeholder">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Correlation matrix pending run</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Heatmap / Calendar Table -->
+                <div class="chart-card glass large">
+                    <div class="card-header">
+                        <h4><i class="fa-solid fa-calendar-days"></i> Monthly Return Calendar Map (Diversified Alpha Combo)</h4>
+                        <div class="card-actions">
+                            <span class="subtext">Values in percentage %</span>
+                        </div>
+                    </div>
+                    <div class="card-body calendar-body">
+                        <div class="table-responsive">
+                            <table class="calendar-table" id="calendar-table">
+                                <thead>
+                                    <tr>
+                                        <th>Year</th>
+                                        <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+                                        <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+                                        <th class="ytd-col">YTD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows loaded here -->
+                                </tbody>
+                            </table>
+                            <div id="calendar-placeholder" class="loader-placeholder">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Run study to populate calendar heatmap</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detailed Performance Table -->
+                <div class="table-card glass large">
+                    <div class="card-header">
+                        <h4><i class="fa-solid fa-list-check"></i> Comparative Strategy Metrics Overview</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="metrics-table" id="metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th onclick="sortTable(0)">Strategy <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(1)">Total Return <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(2)">Annualized Return <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(3)">Annualized Vol <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(4)">Sharpe Ratio <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(5)">Max Drawdown <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(6)">Hit Rate <i class="fa-solid fa-sort"></i></th>
+                                        <th onclick="sortTable(7)">Avg Turnover <i class="fa-solid fa-sort"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-table-body">
+                                    <tr>
+                                        <td colspan="8" class="empty-table-msg">Run factor study to view detailed metrics comparison table.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

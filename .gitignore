@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+outputs/*.csv
+outputs/*.png
+outputs/*.md
+outputs/*.json
+!outputs/.gitkeep
+outputs_*/*.csv
+outputs_*/*.png
+outputs_*/*.md
+outputs_*/*.json
+
+# Local files and credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json

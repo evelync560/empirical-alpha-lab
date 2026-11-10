@@ -1,0 +1,31 @@
+[project]
+name = "empirical-alpha-lab"
+version = "0.1.0"
+description = "A lightweight empirical asset pricing project for testing momentum and value factors."
+requires-python = ">=3.10"
+dependencies = [
+    "clickhouse-connect>=0.7",
+    "matplotlib>=3.8",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "tabulate>=0.9",
+    "yfinance>=0.2.40",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+notebook = [
+    "jupyter>=1.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
